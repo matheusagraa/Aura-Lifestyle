@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitive Definitions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation Blueprints
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'xp', 'level']) &&
+             data.uid == request.auth.uid &&
+             data.xp is number &&
+             data.level is number &&
+             (!data.keys().hasAny(['email']) || data.email is string);
+    }
+
+    function isValidHydration(data) {
+      return data.keys().hasAll(['amount', 'timestamp']) &&
+             data.amount is number &&
+             data.timestamp is string &&
+             data.timestamp.size() <= 64;
+    }
+
+    function isValidMeal(data) {
+      return data.keys().hasAll(['calories', 'timestamp']) &&
+             data.calories is number &&
+             data.timestamp is string &&
+             (!data.keys().hasAny(['description']) || data.description.size() <= 500);
+    }
+
+    function isValidFinance(data) {
+      return data.keys().hasAll(['type', 'amount', 'timestamp']) &&
+             (data.type == 'revenue' || data.type == 'expense') &&
+             data.amount is number &&
+             data.timestamp is string;
+    }
+
+    function isValidMood(data) {
+      return data.keys().hasAll(['score', 'timestamp']) &&
+             data.score is number && data.score >= 1 && data.score <= 5 &&
+             data.timestamp is string;
+    }
+
+    function isValidWorkout(data) {
+      return data.keys().hasAll(['type', 'duration', 'timestamp']) &&
+             data.type is string && data.type.size() <= 200 &&
+             data.duration is number &&
+             data.timestamp is string;
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['title', 'completed', 'timestamp']) &&
+             data.title is string && data.title.size() <= 300 &&
+             data.completed is bool &&
+             data.timestamp is string;
+    }
+
+    // Phase 4: Match Blocks
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && isValidId(userId);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && isValidId(userId) &&
+                      request.resource.data.uid == resource.data.uid;
+
+      match /hydration/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow create: if isOwner(userId) && isValidHydration(request.resource.data) && isValidId(logId);
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /meals/{mealId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(mealId);
+        allow create: if isOwner(userId) && isValidMeal(request.resource.data) && isValidId(mealId);
+        allow delete: if isOwner(userId) && isValidId(mealId);
+      }
+
+      match /finances/{txId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(txId);
+        allow create: if isOwner(userId) && isValidFinance(request.resource.data) && isValidId(txId);
+        allow delete: if isOwner(userId) && isValidId(txId);
+      }
+
+      match /moods/{moodId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(moodId);
+        allow create: if isOwner(userId) && isValidMood(request.resource.data) && isValidId(moodId);
+        allow delete: if isOwner(userId) && isValidId(moodId);
+      }
+
+      match /workouts/{workoutId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(workoutId);
+        allow create: if isOwner(userId) && isValidWorkout(request.resource.data) && isValidId(workoutId);
+        allow delete: if isOwner(userId) && isValidId(workoutId);
+      }
+
+      match /tasks/{taskId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow create: if isOwner(userId) && isValidTask(request.resource.data) && isValidId(taskId);
+        allow update: if isOwner(userId) && isValidTask(request.resource.data) && isValidId(taskId);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Aura: Gamified AI Lifestyle",
+  "description": "A futuristic, gamified life tracker with AI-powered food recognition, financial management, mood journaling, and smart task scheduling.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "AI-powered food calorie estimation",
+    "Gamified habits and rewards",
+    "Integrated financial tracking",
+    "Mood and fitness monitoring"
+  ]
+}

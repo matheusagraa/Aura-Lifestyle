@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User's gamification profile and preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "waterGoal": { "type": "number" },
+        "calorieGoal": { "type": "number" },
+        "streak": { "type": "number" },
+        "lastActive": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "xp", "level"]
+    },
+    "Hydration": {
+      "title": "Hydration Log",
+      "description": "Water intake records",
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["amount", "timestamp"]
+    },
+    "Meal": {
+      "title": "Meal Log",
+      "description": "Food intake with AI analysis",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "calories": { "type": "number" },
+        "proteins": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fats": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["calories", "timestamp"]
+    },
+    "FinancialTransaction": {
+      "title": "Financial Transaction",
+      "description": "Revenues and expenses",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["revenue", "expense"] },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "dueDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["paid", "pending"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "amount", "timestamp"]
+    },
+    "Mood": {
+      "title": "Mood Entry",
+      "description": "Mental well-being tracking",
+      "type": "object",
+      "properties": {
+        "score": { "type": "number", "description": "1 to 5" },
+        "emotions": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["score", "timestamp"]
+    },
+    "Workout": {
+      "title": "Workout Record",
+      "description": "Fitness activities",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "duration": { "type": "number" },
+        "exercises": { "type": "array", "items": { "type": "string" } },
+        "difficulty": { "type": "string" },
+        "pointsEarned": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "duration", "timestamp"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Agenda items and reminders",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "aiSuggestion": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "completed", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Main user document"
+    },
+    "/users/{userId}/hydration": {
+      "schema": "Hydration",
+      "description": "Water tracking subcollection"
+    },
+    "/users/{userId}/meals": {
+      "schema": "Meal",
+      "description": "Food tracking subcollection"
+    },
+    "/users/{userId}/finances": {
+      "schema": "FinancialTransaction",
+      "description": "Financial records"
+    },
+    "/users/{userId}/moods": {
+      "schema": "Mood",
+      "description": "Mood tracking records"
+    },
+    "/users/{userId}/workouts": {
+      "schema": "Workout",
+      "description": "Exercise logs"
+    },
+     "/users/{userId}/tasks": {
+      "schema": "Task",
+      "description": "Agenda and task list"
+    }
+  }
+}
